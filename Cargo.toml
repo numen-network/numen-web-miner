@@ -1,0 +1,20 @@
+[workspace]
+members = ["kernel", "wasm", "node-consensus/poscan", "node-consensus/obj-asteroid"]
+exclude = ["vendor/libm-0.2.16"]
+resolver = "2"
+[workspace.package]
+version = "1.0.0"
+license = "MIT"
+authors = ["numen-network"]
+edition = "2024"
+[workspace.dependencies]
+libm = { version = "=0.2.16", path = "vendor/libm-0.2.16" }
+rand_pcg = { version = "=0.10.2", default-features = false }
+rand_core = { version = "=0.10.1", default-features = false }
+sha2 = { version = "0.11.0", default-features = false }
+[profile.release]
+opt-level = 3
+lto = true
+
+[patch.crates-io]
+libm = { path = "vendor/libm-0.2.16" }

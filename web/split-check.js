@@ -1,0 +1,8 @@
+export async function checkSplit(d,pipeline){
+ const values=[0,-0,1,-1,0.3,1/3,1+2**-24,1+3*2**-24,2**-126,2**-126-2**-150,2**-149,2**-150,-(2**-150),2**-151,2**-1022,Number.MIN_VALUE,2**127];
+ for(let i=1;i<=256;i++)values.push(Math.sin(i)*2**((i%250)-125));
+ const input=new Float64Array(values),expected=new Float32Array(values.length*2);
+ values.forEach((x,i)=>{expected[2*i]=Math.fround(x);expected[2*i+1]=Math.fround(x-expected[2*i]);});
+ const size=expected.byteLength,buffers=[];const make=(size,usage)=>{const b=d.createBuffer({size,usage});buffers.push(b);return b;};
+ try{const src=make(input.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST),out=make(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC),read=make(size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);d.queue.writeBuffer(src,0,input);const group=d.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:src}},{binding:1,resource:{buffer:out}}]});const enc=d.createCommandEncoder(),pass=enc.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(values.length/32));pass.end();enc.copyBufferToBuffer(out,0,read,0,size);d.queue.submit([enc.finish()]);await read.mapAsync(GPUMapMode.READ);const actual=new Uint32Array(read.getMappedRange()),ref=new Uint32Array(expected.buffer);let first=-1;for(let i=0;i<ref.length;i++)if(actual[i]!==ref[i]){first=i;break;}read.unmap();if(first>=0)throw Error(`GPU Split32 parity failed at input ${Math.floor(first/2)}, word ${first%2}`);return ref.length;}finally{for(const b of buffers)b.destroy();}
+}

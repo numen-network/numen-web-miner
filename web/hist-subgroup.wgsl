@@ -1,0 +1,5 @@
+fn hist_shuffle(v:F64,mask:u32)->F64{return F64(subgroupShuffleXor(v.x,mask),subgroupShuffleXor(v.y,mask));}
+fn hist_fold8(v:array<F64,8>,lane:u32)->array<F64,4>{var r:array<F64,4>;let upper=(lane&16u)!=0u;for(var i=0u;i<4u;i++){var keep=v[i];var send=v[i+4u];if(upper){keep=v[i+4u];send=v[i];}r[i]=f64_add(keep,hist_shuffle(send,16u));}return r;}
+fn hist_fold4(v:array<F64,4>,lane:u32)->array<F64,2>{var r:array<F64,2>;let upper=(lane&8u)!=0u;for(var i=0u;i<2u;i++){var keep=v[i];var send=v[i+2u];if(upper){keep=v[i+2u];send=v[i];}r[i]=f64_add(keep,hist_shuffle(send,8u));}return r;}
+fn hist_fold2(v:array<F64,2>,lane:u32)->array<F64,1>{var r:array<F64,1>;let upper=(lane&4u)!=0u;for(var i=0u;i<1u;i++){var keep=v[i];var send=v[i+1u];if(upper){keep=v[i+1u];send=v[i];}r[i]=f64_add(keep,hist_shuffle(send,4u));}return r;}
+fn reduce_hist(a:array<f32,8>,lane:u32){var v:array<F64,8>;for(var b=0u;b<8u;b++){v[b]=d(a[b]);}var x=hist_fold2(hist_fold4(hist_fold8(v,lane),lane),lane)[0];x=f64_add(x,hist_shuffle(x,2u));x=f64_add(x,hist_shuffle(x,1u));if(lane%4u==0u){warp_hist[(lane/32u)*8u+(lane%32u)/4u]=x;}workgroupBarrier();}

@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {readFileSync} from 'node:fs';import {workPreimage,workPrehashes} from './work-hash-check.js';
+const read=n=>readFileSync(new URL(n,import.meta.url),'utf8');
+const hash=(p,b)=>createHash('sha256').update(workPreimage(p,b)).digest('hex');
+test('official work preimage layout and fixed SHA-256 vectors',()=>{
+ const p=workPrehashes(),b=Array.from({length:23},(_,i)=>BigInt(i-11));const msg=workPreimage(p[2],b);assert.equal(msg.length,226);assert.equal(Buffer.from(msg.slice(0,10)).toString('hex'),'706f7363616e2d763100');assert.deepEqual(msg.slice(10,42),p[2]);assert.equal(new DataView(msg.buffer).getBigInt64(42,true),-11n);assert.equal(hash(p[0],Array(23).fill(0n)),'e157bec42ef0e95dd6477b3835b49606995e20a338a7398a4563076e4040e40c');assert.equal(hash(p[2],b),'f5a504066ad957d0876fa7cbf0df4799504df2eb57c492a9af32811cbbbf3297');assert.equal(new Set(p.map(x=>hash(x,b))).size,4);
+});
+test('stage 25 checks production digest against independent Rust and Web Crypto references',()=>{assert.match(read('geometry.js'),/stageCheck\(25,.*finish_work/);assert.match(read('../wasm/src/lib.rs'),/work::hash_buckets\(&b, &pre\)/);assert.match(read('work-hash-check.js'),/engine.hash_buckets\(prefix,buckets\)/);assert.match(read('work-hash-check.js'),/crypto.subtle.digest/);const s=read('work.wgsl');assert.match(s,/msg\[226\]=128u/);assert.match(s,/msg\[254\]=7u;msg\[255\]=16u/);assert.match(s,/block<4u/);assert.match(s,/work_out\[k\*54u\+46u\+i\]=h\[i\]/);});

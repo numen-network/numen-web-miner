@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createNonceAllocator} from './nonce.js';import {add,hex} from './common.js';import {reverseHex} from './pools.js';
+const pre='ab'.repeat(32),extra='0123456789abcdef',random=b=>b.fill(0x42),job={pre,extra};
+const low=n=>new DataView(n.buffer,n.byteOffset,n.byteLength).getBigUint64(0,true);
+test('official four limb layout and stratum wire encoding',()=>{const a=createNonceAllocator(random);a.setTask(job);const n=a.reserve(4);assert.equal(hex(n),'00'.repeat(8)+'42'.repeat(16)+'efcdab8967452301');assert.equal(reverseHex(hex(n)),extra+'42'.repeat(16)+'00'.repeat(8));});
+test('shared CPU/GPU reservations, same prehash retains cursor',()=>{const a=createNonceAllocator(random);a.setTask(job);assert.equal(low(a.reserve(4)),0n);assert.equal(low(a.reserve(1024)),4n);a.setTask({...job,target:'ff'.repeat(32),generation:2});assert.equal(low(a.reserve(4)),1028n);a.setTask({...job,extra:'00'.repeat(8)});assert.equal(low(a.reserve(1)),0n);a.setTask({...job,pre:'cd'.repeat(32)});assert.equal(low(a.reserve(1)),0n);});
+test('allocator wraps low u64 while lane addition carries across 256 bits',()=>{const a=createNonceAllocator(random);a.setTask(job);for(let i=0;i<2048;i++)a.reserve(Number.MAX_SAFE_INTEGER);a.reserve(2047);const n=a.reserve(2);assert.equal(low(n),(1n<<64n)-1n);assert.equal(low(add(n,1)),0n);assert.equal(add(n,1)[8],0x43);assert.equal(low(a.reserve(1)),1n);});
+test('task removal and malformed reservations',()=>{const a=createNonceAllocator(random);assert.throws(()=>a.reserve(1));a.setTask(job);a.reserve(4);assert.throws(()=>a.reserve(0));assert.throws(()=>a.setTask({...job,extra:'aa'}));a.setTask(null);assert.throws(()=>a.reserve(1));a.setTask(job);assert.equal(low(a.reserve(1)),0n);});
+import {checkNonceAllocator} from './nonce-check.js';
+test('startup allocator parity vectors',()=>assert.equal(checkNonceAllocator().reservations,6));

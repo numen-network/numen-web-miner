@@ -1,0 +1,3 @@
+@group(0) @binding(0) var<storage,read> sample_input:array<u32>;
+@group(0) @binding(10) var<storage,read_write> sample_output:array<f32>;
+@compute @workgroup_size(1) fn sampling_probe(@builtin(global_invocation_id) g:vec3<u32>){let n=sample_input[g.x];var slot=0u;for(var k=0u;k<g.x;k++){slot+=sample_input[k]*sample_input[k];}let step=div_refined32(1.0,f32(3u*n));let w=div_refined32(1.25,f32(n*n));for(var i=0u;i<n;i++){for(var j=0u;j<n-i;j++){for(var off=1u;off<=2u;off++){if(off==2u&&i+j+1u==n){continue;}let uv=sample_uv(i,j,off,step);sample_output[3u*slot]=uv.x;sample_output[3u*slot+1u]=uv.y;sample_output[3u*slot+2u]=w;slot++;}}}}

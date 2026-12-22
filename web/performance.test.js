@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {preset} from './performance.js';
+test('performance presets',()=>{assert.deepEqual(preset('low',20),{threads:5,cpuDuty:40,gpuDuty:40});assert.deepEqual(preset('medium',20),{threads:10,cpuDuty:65,gpuDuty:65});assert.deepEqual(preset('high',20),{threads:20,cpuDuty:100,gpuDuty:100});assert.equal(preset('low',1).threads,1);});

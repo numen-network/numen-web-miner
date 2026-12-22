@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {compareRow,auditSession} from './final-audit.js';
+test('audit distinguishes GPU, kernel and node work',()=>{const g=Array(23).fill(1);g.buckets=Array(23).fill('1');g.work='a';const r=compareRow(g,Array(23).fill(1),Array(23).fill(1n),'a','b');assert.equal(r.dimensions.length,0);assert.equal(r.workMatch,true);assert.equal(r.canonicalMatch,false);g[0]=2;assert.equal(compareRow(g,Array(23).fill(1),Array(23).fill(1n),'a','a').dimensions[0].dimension,1);});

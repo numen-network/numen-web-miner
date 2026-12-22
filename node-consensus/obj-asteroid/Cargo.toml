@@ -1,0 +1,10 @@
+[package]
+name = "obj-asteroid"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[dependencies]
+libm.workspace = true
+rand_pcg.workspace = true
+rand_core.workspace = true
+spectral3d = { git = "https://github.com/numen-network/spectral3d.git", rev = "af77fd99dc8dce93adb4eb869b667a03bccfe78b" }

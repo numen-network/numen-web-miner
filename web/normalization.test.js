@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {normalizationInputs,normalizationReference} from './normalization-check.js';import {readFileSync} from 'node:fs';
+test('normalization reference axes and 3-4-5 radius',()=>{const a=normalizationInputs(),r=normalizationReference(a),f=new Float32Array(r.buffer);assert.equal(a.length,3090);assert.deepEqual(Array.from(f.slice(0,4)),[1,0,0,1]);assert.equal(f[15],5);assert.equal(f[12],Math.fround(3*Math.fround(1/5)));assert.ok(f.every(Number.isFinite));});
+test('production and diagnostic share normalization helper',()=>{for(const n of ['spectrum.wgsl','normalization-probe.wgsl'])assert.match(readFileSync(new URL(n,import.meta.url),'utf8'),/normalize_surface\(/);});
+import {reciprocalNewton,reciprocalInputs} from './normalization-check.js';
+test('reciprocal Newton reference covers adjacent seed variants',()=>{const a=reciprocalInputs();assert.equal(a.length,24576);for(let i=0;i<a.length;i+=2){const x=a[i],seed=a[i+1],r=reciprocalNewton(x,seed);assert.ok(Number.isFinite(r));assert.ok(Math.abs(r*x-1)<1.3e-7);}});
+test('production normalization calls official two-FMA refinement',()=>{const s=readFileSync(new URL('spectrum.wgsl',import.meta.url),'utf8');assert.match(s,/fma\(seed,fma\(-x,seed,1\.0\),seed\)/);assert.match(s,/p\*surface_reciprocal32\(r\)/);});

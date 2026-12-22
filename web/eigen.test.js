@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {eigenInputs} from './eigen-check.js';
+test('eigen test matrices symmetric',()=>{const a=eigenInputs();assert.equal(a.length,72);for(let i=0;i<a.length;i+=9){assert.equal(a[i+1],a[i+3]);assert.equal(a[i+2],a[i+6]);assert.equal(a[i+5],a[i+7]);}});
+test('production eigenvalues and both filters wired',()=>{const read=n=>readFileSync(new URL(n,import.meta.url),'utf8');assert.match(read('spectrum.wgsl'),/ew\(k,16u,ev\[2\]\)/);for(const n of ['mining.wgsl','subgroup.wgsl'])assert.match(read(n),/valid_eigenvalues\(k\)/);assert.match(read('geometry.js'),/stageCheck\(21,/);});

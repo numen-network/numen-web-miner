@@ -1,0 +1,5 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+// Mirror shader's exact truncated integer index, against BigInt reference.
+test('GPU permutation index arithmetic matches 53-bit reference',()=>{let r=1n;const mask=(1n<<64n)-1n;for(let i=0;i<100000;i++){r=(r*6364136223846793005n+1n)&mask;const n=i%255+2,lo=Number(r&0xfffff800n),hi=Number(r>>32n);const a=(lo&65535)*n,z=(lo>>>16)*n+(a>>>16),h=(hi&65535)*n+(z>>>16),j=((hi>>>16)*n+(h>>>16))>>>16;assert.equal(j,Number(((r>>11n)*BigInt(n))>>53n));}});
+test('GPU PCG limb transition matches 128-bit reference',()=>{const m=0x2360ed051fc65da44385df649fccf645n,mask=(1n<<128n)-1n;let s=123n,inc=0xfedcba9876543210123456789abcdef1n;const limbs=x=>Array.from({length:8},(_,i)=>Number((x>>BigInt(16*i))&65535n));for(let k=0;k<10000;k++){const a=limbs(s),b=limbs(m),c=limbs(inc),v=Array(8).fill(0);for(let i=0;i<8;i++){let carry=0;for(let j=0;j<8-i;j++){const t=a[i]*b[j]+v[i+j]+carry;v[i+j]=t&65535;carry=t>>>16;}}let carry=0;for(let i=0;i<8;i++){const t=v[i]+c[i]+carry;v[i]=t&65535;carry=t>>>16;}s=(s*m+inc)&mask;assert.deepEqual(v,limbs(s));}});

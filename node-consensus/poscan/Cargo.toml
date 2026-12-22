@@ -1,0 +1,15 @@
+[package]
+name = "poscan"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[dependencies]
+codec = { package = "parity-scale-codec", version = "3.7.4", default-features = false, features = ["derive"] }
+libm.workspace = true
+obj-asteroid = { path = "../obj-asteroid" }
+primitive-types = { version = "0.13.1", default-features = false, features = ["codec"] }
+sha2.workspace = true
+spectral3d = { git = "https://github.com/numen-network/spectral3d.git", rev = "af77fd99dc8dce93adb4eb869b667a03bccfe78b" }
+[features]
+default = ["std"]
+std = ["codec/std", "primitive-types/std"]

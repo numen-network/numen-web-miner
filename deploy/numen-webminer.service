@@ -1,0 +1,18 @@
+[Unit]
+Description=Numen Web Miner gateway
+After=network-online.target
+[Service]
+User=numen-webminer
+WorkingDirectory=/opt/numen-webminer
+Environment=NUMEN_PUBLIC=1
+Environment=NUMEN_MAX_SESSIONS=128
+Environment=NUMEN_ORIGIN=https://webminer.numen-network.org
+ExecStart=/usr/bin/node server.mjs
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+LimitNOFILE=8192
+[Install]
+WantedBy=multi-user.target

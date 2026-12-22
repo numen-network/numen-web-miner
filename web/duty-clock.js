@@ -1,0 +1,2 @@
+// Compensate modest timer overshoot, never repay a long suspension in a burst.
+export function createDutyClock(){let deadline=null,lastDuty=null;return {delay(run,duty,now){if(duty>=100){deadline=null;lastDuty=duty;return 0;}const nominal=run*(100/duty-1);if(deadline===null||lastDuty!==duty){deadline=now+nominal;}else{const late=Math.max(0,now-run-deadline);deadline=now+Math.max(0,nominal-Math.min(late,nominal*.25));}lastDuty=duty;return Math.max(0,deadline-now);}};}

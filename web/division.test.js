@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const v=new DataView(new ArrayBuffer(4));const bits=x=>{v.setFloat32(0,x);return v.getUint32(0)};const fl=x=>{v.setUint32(0,x);return v.getFloat32(0)};
+function div(a,b){const x=bits(a),y=bits(b),ex=x>>>23&255,ey=y>>>23&255;let n=(x&0x7fffff)|0x800000,den=(y&0x7fffff)|0x800000,e=ex-ey+127;if(n<den){n*=2;e--}if(e<=0||e>=255)return Math.fround(a/b);let q=0;for(let i=0;i<24;i++){q*=2;if(n>=den){n-=den;q++}n*=2}if(n>den||(n===den&&(q&1)))q++;return fl(((x^y)&0x80000000)|((e<<23)+(q-0x800000)));}
+test('integer division rounds normal binary32 quotients',()=>{let r=123456789;const next=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r};for(let i=0;i<100000;i++){const a=fl((next()&0x807fffff)|((90+next()%70)<<23)),b=fl((next()&0x807fffff)|((90+next()%70)<<23));assert.equal(bits(div(a,b)),bits(Math.fround(a/b)));}});

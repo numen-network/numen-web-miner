@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {volumeInputs} from './volume-check.js';
+test('volume cases include signed and extreme volumes',()=>{const v=volumeInputs();assert.equal(v.length,42);assert.ok(v.includes(-8));assert.ok(v.includes(Number.MIN_VALUE));});
+test('production volume probe wired',()=>{const read=n=>readFileSync(new URL(n,import.meta.url),'utf8');assert.match(read('geometry.js'),/stageCheck\(22,/);assert.match(read('spectrum.wgsl'),/volume_cbrt\(g\);volume_normalize\(g\)/);assert.match(read('fp64.wgsl'),/cbrt_refine/);});

@@ -1,0 +1,3 @@
+@group(0) @binding(0) var<storage,read> acc_input:array<f32>;
+@group(0) @binding(10) var<storage,read_write> acc_output:array<u32>;
+@compute @workgroup_size(128) fn accumulator_probe(@builtin(local_invocation_index) lane:u32){var acc:array<f32,96>;for(var i=lane;i<arrayLength(&acc_input)/5u;i+=128u){let o=i*5u;let h=harmonic_basis(vec3<f32>(acc_input[o],acc_input[o+1u],acc_input[o+2u]));let w=acc_input[o+4u];accumulate_sh(&acc,h,w,w*acc_input[o+3u]);}for(var j=0u;j<96u;j++){acc_output[lane*96u+j]=bitcast<u32>(acc[j]);}reduce96(acc,lane);if(lane<96u){let v=combined_sh(lane);acc_output[12288u+2u*lane]=v.x;acc_output[12289u+2u*lane]=v.y;}}

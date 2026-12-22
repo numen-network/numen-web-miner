@@ -1,0 +1,7 @@
+// Compare the actual GPU PCG stream against the official Rust/WASM generator.
+export async function checkPcg(d,pipeline,wasm){
+ const seeds=new Uint8Array(32*4);seeds.fill(255,32,64);for(let i=64;i<96;i++)seeds[i]=i-64;for(let i=96;i<128;i++)seeds[i]=(i&1)?255:0;
+ const expected=wasm.pcg_probe(seeds);if(expected.length!==4*272)throw Error("PCG probe layout mismatch; rebuild WASM");const size=expected.byteLength;const buffers=[];
+ const make=(size,usage)=>{const b=d.createBuffer({size,usage});buffers.push(b);return b;};
+ try{const input=make(seeds.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST),output=make(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC),read=make(size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);d.queue.writeBuffer(input,0,seeds);const group=d.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:input}},{binding:2,resource:{buffer:output}}]});const enc=d.createCommandEncoder();const pass=enc.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(4);pass.end();enc.copyBufferToBuffer(output,0,read,0,size);d.queue.submit([enc.finish()]);await read.mapAsync(GPUMapMode.READ);const actual=new Uint32Array(read.getMappedRange());for(let i=0;i<expected.length;i++)if(actual[i]!==expected[i])throw Error(`GPU PCG64 parity failed at word ${i}`);read.unmap();return expected.length;}finally{for(const b of buffers)b.destroy();}
+}

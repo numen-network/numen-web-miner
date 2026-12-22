@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {compareWarpStream,rawWalkSource} from './warp-stream-check.js';
+test('warp stream checks every component and count in lane order',()=>{const a=new Uint32Array(16384*5),c=Uint32Array.of(2,0,0,0),e=Uint32Array.of(2,1,2,3,4,5,6,7,8,0,0,0);for(let i=0;i<2;i++)for(let q=0;q<4;q++)a[i+(q===3?4:q)*16384]=e[1+i*4+q];assert.equal(compareWarpStream(e,a,c),2);a[1]=1;assert.throws(()=>compareWarpStream(e,a,c),/slot 1/);assert.throws(()=>compareWarpStream(e,a,[1,0,0,0]),/count/);});
+test('raw walk preserves production indexing',()=>{assert.equal(rawWalkSource('let v=normalize_surface(p);'),'let v=vec4<f32>(p,0.0);');assert.throws(()=>rawWalkSource('other'));});

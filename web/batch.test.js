@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {batchCandidates,bestBatch,median} from './batch.js';
+const limits={maxStorageBufferBindingSize:134217728,maxBufferSize:268435456,maxComputeWorkgroupsPerDimension:65535};
+test('default storage cap',()=>assert.deepEqual(batchCandidates(limits),[32,64,128,256]));
+test('small device',()=>assert.deepEqual(batchCandidates({...limits,maxStorageBufferBindingSize:409600,maxBufferSize:409600}),[1]));
+test('choose throughput not largest batch',()=>assert.equal(bestBatch([{count:64,ms:10},{count:128,ms:30}]),64));
+test('no fixed 2048 cap',()=>assert.equal(batchCandidates({...limits,maxStorageBufferBindingSize:2**32,maxBufferSize:2**32},4*1024**3,16384).at(-1),8192));
+test('remaining and dispatch caps',()=>assert.equal(batchCandidates({...limits,maxStorageBufferBindingSize:2**32,maxBufferSize:2**32,maxComputeWorkgroupsPerDimension:100},4*1024**3,70).at(-1),64));
+test('median ignores timing outlier',()=>assert.equal(median([10,100,11]),11));
+import {profileKey,readProfile,saveProfile,safeBest,nextPhysical,PROFILE_TTL} from './batch.js';
+test('profile identity and limits',()=>{assert.equal(profileKey({},[],1,false),null);assert.notEqual(profileKey({device:'a'},[1],1,false),profileKey({device:'b'},[1],1,false));});
+test('profile expiry and capacity',()=>{const m=new Map(),s={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};saveProfile(s,'a',{count:64,ms:100},100);assert.equal(readProfile(s,'a',[64],101).count,64);assert.equal(readProfile(s,'a',[32],101),null);assert.equal(readProfile(s,'a',[64],101+PROFILE_TTL),null);});
+test('soft time budget selection and backoff',()=>{assert.equal(safeBest([{count:64,ms:1000},{count:256,ms:2000}]),64);assert.equal(nextPhysical(64,3000),32);assert.equal(nextPhysical(1,3000),1);});

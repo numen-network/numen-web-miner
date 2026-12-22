@@ -1,0 +1,12 @@
+node_modules/
+target/
+web/pkg/
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+*.bin
+*.exe
+.DS_Store
+Thumbs.db

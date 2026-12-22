@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+test('vendored libm version and CORE-MATH nearest path',()=>{assert.match(read('../vendor/libm-0.2.16/Cargo.toml'),/version = "0.2.16"/);assert.match(read('../Cargo.toml'),/path = "vendor\/libm-0.2.16"/);const s=read('fp64.wgsl');assert.match(s,/fn cbrt_refine/);assert.match(s,/f64_fma\(y,y,/);assert.match(s,/0x9b78223a|0x3ff79d15|0x3ffde87a/);});
+test('shared trig uses libm high-word boundaries and no duplicate draw implementation',()=>{const s=read('fp64.wgsl'),p=read('parameters.wgsl');assert.match(s,/ix<=0x3fe921fbu/);assert.match(s,/ix<=0x400f6a7au/);assert.match(p,/eig_draw_sincos\(phi\)/);assert.doesNotMatch(p,/fn draw_sincos/);});

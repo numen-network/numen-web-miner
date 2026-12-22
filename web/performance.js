@@ -1,0 +1,1 @@
+export function preset(level,maxThreads){const p={low:[.25,40],medium:[.5,65],high:[1,100]}[level];if(!p)throw Error('Unknown performance preset');return {threads:Math.max(1,Math.floor(maxThreads*p[0])),cpuDuty:p[1],gpuDuty:p[1]};}

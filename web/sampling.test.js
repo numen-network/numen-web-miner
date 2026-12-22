@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {samplingReference} from './sampling-check.js';import {readFileSync} from 'node:fs';
+test('sampling produces exactly n squared weighted samples',()=>{for(let n=1;n<=64;n++){const a=samplingReference(n,1.25);assert.equal(a.length,n*n*3);let sum=0;for(let i=0;i<a.length;i+=3){assert.ok(a[i]>0&&a[i+1]>0&&a[i]+a[i+1]<=1);assert.ok(a[i+2]>0);sum+=a[i+2];}assert.ok(Math.abs(sum-1.25)<1e-6);}});
+test('production sampling uses shared barycentric helper and exact count',()=>{const s=readFileSync(new URL('spectrum.wgsl',import.meta.url),'utf8');assert.match(s,/face_offsets\[k\*5124u\+i\]=f.n\*f.n/);assert.match(s,/let uv=sample_uv\(a,b,off,step\)/);});

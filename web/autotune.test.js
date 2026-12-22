@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {scanWidth,bestTrial} from './autotune.js';
+test('cooperative scan has fixed width',()=>{assert.equal(scanWidth('shader',128),'shader');for(const n of [32,64,256])assert.throws(()=>scanWidth('shader',n));});
+test('reject invalid trials',()=>{assert.equal(bestTrial([{valid:false,count:2048,ms:1},{valid:true,count:256,ms:5},{valid:true,count:512,ms:8}]).count,512);});
+
+test('all scan entries exist in actual shader for fixed cooperative width',async()=>{const {readFile}=await import('node:fs/promises');const {scanEntries}=await import('./autotune.js');const code=await readFile(new URL('./spectrum.wgsl',import.meta.url),'utf8');const geometry=await readFile(new URL('./geometry.js',import.meta.url),'utf8');assert.ok(geometry.includes('...scanEntries.map'));assert.doesNotMatch(geometry,/scan_sh_all_6_/);for(const width of [128])for(const entry of scanEntries)assert.match(scanWidth(code,width),new RegExp(`@compute\\s+@workgroup_size\\(${width}\\)\\s+fn ${entry}\\(`));});
+test('unified scan selects valid same-batch timing',async()=>{const {chooseStageWidths}=await import('./autotune.js');assert.deepEqual(chooseStageWidths([{width:32,count:2048,valid:true,stageMs:{scan_sh_all:2}},{width:128,count:2048,valid:true,stageMs:{scan_sh_all:1}}],{width:64,count:2048}),{scan_sh_all:128});});

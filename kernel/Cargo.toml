@@ -1,0 +1,14 @@
+[package]
+name = "numen-kernel"
+description = "PoScan CPU and WASM calculation kernel."
+version.workspace = true
+license.workspace = true
+authors.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+libm.workspace = true
+rand_pcg.workspace = true
+rand_core.workspace = true
+sha2.workspace = true
