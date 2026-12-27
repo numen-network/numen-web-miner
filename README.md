@@ -13,12 +13,24 @@ Our goal is to make mining more accessible, independent of operating systems and
 **https://miner.numen-network.org**
 
 1. Open the web miner in a compatible browser.
-2. Select a mining pool or Solo mining.
+2. Select 3DPool-Pool (default), 3DPool-Solo, or Custom.
 3. Enter your NUMN reward address.
 4. Select your mining device.
 5. Start mining.
 
 Mining begins only after explicit user action.
+
+## Mining pools
+
+| Selection | Stratum address | Pool fee |
+|---|---|---:|
+| 3DPool-Pool (default) | `stratum+tcp://62.83.165.33:3032` | 1% |
+| 3DPool-Solo | `stratum+tcp://62.83.165.33:3033` | 1% |
+| Custom | User-supplied TCP or TLS Stratum address | Defined by the pool (unknown) |
+
+3DPool-Solo is pool-hosted solo mining, not direct mining against a local node. The fee displayed is the pool's configured commission, not an additional fee from the web miner. Both preset connections use unencrypted Stratum TCP as supplied by the operator. Leave the Worker name empty in Custom for pools that require wallet-only authorization. Custom also accepts TLS Stratum (`stratum+ssl://host:port`); certificate verification remains enabled.
+
+Public Custom accepts public IPv4 or hostnames resolving exclusively to public IPv4, with port 1024–65535 (also 443 for TLS). Private, loopback, link-local and other special-purpose addresses are rejected. The resolved IP is pinned for the session; reconnect by starting a new session if the pool's IP changes. Public HTTP/WS mining endpoints are not supported. Local mode retains Custom HTTP(S) pool endpoints.
 
 ## Features
 
@@ -27,7 +39,7 @@ Mining begins only after explicit user action.
 - WebGPU GPU mining engine
 - CPU, GPU and combined mining modes
 - Solo and Pool mining
-- Real-time mining statistics
+- Real-time mining statistics and GPU load targeting
 - Light and dark themes
 - Cross-platform architecture
 - Local device computation
@@ -87,7 +99,7 @@ Open:
 
 http://localhost:8080
 
-The initial GPU pipeline compilation may take some time, depending on the browser and hardware. Compiled pipelines can be reused during the current page session.
+The GPU pipelines compile only after Start mining, and can be reused during the current page session. During startup a preparation panel above the mining controls displays the actual number of compiled pipelines, elapsed preparation time, and the current stage. The first compilation may take several minutes depending on the browser, GPU and driver. Keep the tab open; mining begins automatically once the engine is ready and the pool supplies a job. The progress count is not a time estimate. CPU workers initialize before mining starts. Batch size adapts to each device's measured execution time, with shorter work packets on slow GPUs. GPU candidate canonical replay remains enabled.
 
 ## Public Deployment
 
@@ -111,10 +123,12 @@ The supplied Nginx configuration is an HTTP reverse-proxy template and requires 
 
 | Variable | Description |
 |---|---|
-| `NUMEN_PUBLIC=1` | Enables public mode and disables local hardware APIs and custom/local mining endpoints. |
-| `NUMEN_ORIGIN` | Expected public origin. Defaults to https://miner.numen-network.org |
+| `NUMEN_PUBLIC=1` | Enables public mode, disables local hardware endpoints, and restricts Custom to validated public Stratum endpoints. |
+| `NUMEN_ORIGIN` | Exact public origin, including any non-default HTTPS port. Defaults to https://miner.numen-network.org |
 | `NUMEN_MAX_SESSIONS` | Configurable session limit. Default: 32; service example: 128. |
 | `PORT` | Local gateway port. Default: 8080. |
+
+When serving on a non-default HTTPS port, set `NUMEN_ORIGIN` to the complete browser origin (for example, `https://62.83.165.33:8444` for the tested IP deployment). Preserve the original host and port in the reverse proxy using `proxy_set_header Host $http_host;`. Use a trusted certificate valid for the public IP or domain.
 
 Review security settings, proxy configuration and resource limits before production deployment.
 
@@ -125,7 +139,7 @@ The configured session limit does not represent a verified gateway capacity. Pro
 - Mining requires explicit user action.
 - Mining computations run on the user's device.
 - Public mode disables local hardware control APIs.
-- Public mode restricts custom and local mining endpoints.
+- Public mode allows only validated public Stratum endpoints for Custom; never expose local hardware APIs or run the gateway as root. In addition to the application checks, configure an outbound firewall to deny private/internal and provider metadata networks, and monitor connection usage.
 - GPU mining requires HTTPS or localhost.
 - Hardware utilization and mining performance depend on device and browser capabilities.
 
@@ -136,7 +150,7 @@ Numen Web Miner is under active development.
 - WebGPU performance may differ from native CUDA and HIP mining engines.
 - Browser APIs may not expose every installed GPU.
 - Simultaneous multi-GPU mining is not currently implemented.
-- Hardware monitoring and clock control are unavailable in public mode.
+- The dashboard intentionally omits GPU temperature, hardware utilization, power, frequency and manual clock controls. GPU Load Target configures mining work duty, not a measured whole-device utilization percentage. Public mode still disables all local hardware APIs.
 - Mobile browsers may suspend mining when running in the background.
 - Native CUDA/HIP reciprocal and raw spectrum bit parity across devices have not yet been established.
 - Canonical replay validates candidate work but cannot recover every missed candidate.
@@ -153,6 +167,10 @@ npm test
 The repository includes calculation probes, reference implementations and validation utilities to support reproducibility and continued development.
 
 JavaScript tests do not replace real GPU testing, WebAssembly build verification or live network consensus validation.
+
+## Release validation
+
+Run `npm test` for regression tests including preset addresses and fees, public Custom validation, simulated Stratum job/share exchange, GPU batch adaptation, nonce continuity, and CPU worker scheduling. Hardware hashrate and live acceptance must be measured separately in a real browser with a WASM build and a compatible GPU.
 
 ## Contributing
 

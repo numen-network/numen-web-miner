@@ -1,3 +1,11 @@
-export {target} from "./target.js";
-export const pools={AxeHub:'stratum+tcp://numen.pool.axehub.app:4343',DiffPool:'http://stratum.diffpool.xyz:8010',"Local Node SOLO":"ws://127.0.0.1:9944",NinjaRaider:'stratum+ssl://numen.ninjaraider.com:44961','NitoPool PPLNSBF (Pool)':'stratum+ssl://stratum.nitopool.online:3027','NitoPool SOLO – Low':'stratum+ssl://stratum.nitopool.online:3023','NitoPool SOLO – High':'stratum+ssl://stratum.nitopool.online:3024',RPlant:'stratum+ssl://eu.rplant.xyz:17189'};
-export const reverseHex=s=>s.match(/../g).reverse().join('');
+export {target} from './target.js';
+export const DEFAULT_POOL = '3DPool-Pool';
+export const pools = Object.freeze({
+  '3DPool-Pool': 'stratum+tcp://62.83.165.33:3032',
+  '3DPool-Solo': 'stratum+tcp://62.83.165.33:3033'
+});
+export const poolFees = Object.freeze({'3DPool-Pool': 1, '3DPool-Solo': 1});
+export const poolNames = Object.freeze([...Object.keys(pools), 'Custom']);
+export const poolFeeLabel = name => Object.hasOwn(poolFees, name)
+  ? poolFees[name] + '%' : 'Set by pool (unknown)';
+export const reverseHex = s => s.match(/../g).reverse().join('');

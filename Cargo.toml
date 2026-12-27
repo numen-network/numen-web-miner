@@ -3,7 +3,7 @@ members = ["kernel", "wasm", "node-consensus/poscan", "node-consensus/obj-astero
 exclude = ["vendor/libm-0.2.16"]
 resolver = "2"
 [workspace.package]
-version = "1.0.0"
+version = "1.1.1"
 license = "MIT"
 authors = ["numen-network"]
 edition = "2024"
